@@ -22,7 +22,7 @@ pub fn part1(data: &str) -> String {
 
 pub fn get_instruction_score(instruction: char, current_pos: char) -> usize {
     let waypoint_iterator = WAYPOINTS.chars().cycle().skip(1);
-    let mut waypoint_iterator = waypoint_iterator.skip_while(|pos| *pos == current_pos);
+    // let waypoint_iterator = waypoint_iterator.skip_while(|pos| *pos == current_pos);
     // let count = waypoint_iterator
     //     .take_while(|pos| *pos == instruction)
     //     .count();
@@ -35,6 +35,7 @@ pub fn get_instruction_score(instruction: char, current_pos: char) -> usize {
     //     }
     // }
     let mut count = 0;
+    let mut waypoint_iterator = waypoint_iterator.skip_while(|pos| *pos == current_pos);
     loop {
         let Some(pos) = waypoint_iterator.next() else {
             panic!("A cycled iterator cannot reach the end!");

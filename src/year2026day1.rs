@@ -1,19 +1,18 @@
 use itertools::Itertools;
 
-pub fn part1(data: &str) -> String {
-    let rows = data
-        .split_whitespace()
+fn parse_data(data: &str) -> Vec<i32> {
+    data.split_whitespace()
         .filter(|e| !e.is_empty())
-        .collect::<Vec<_>>();
-    let mut numbers = rows
-        .into_iter()
         .map(|row| row.parse::<i32>().unwrap())
-        .collect::<Vec<_>>();
+        .collect::<Vec<_>>()
+}
+
+pub fn part1(data: &str) -> String {
+    let mut numbers = parse_data(data);
     numbers.sort();
     let mut number_counts = numbers.into_iter().counts().into_iter().collect::<Vec<_>>();
     number_counts.sort_by_key(|(_, count)| *count);
     number_counts.reverse();
-    println!("number_counts: {:?}", number_counts);
     format!(
         "{}",
         number_counts[0..3]
@@ -24,18 +23,10 @@ pub fn part1(data: &str) -> String {
 }
 
 pub fn part2(data: &str) -> String {
-    let rows = data
-        .split_whitespace()
-        .filter(|e| !e.is_empty())
-        .collect::<Vec<_>>();
-    let mut numbers = rows
-        .into_iter()
-        .map(|row| row.parse::<i32>().unwrap())
-        .collect::<Vec<_>>();
+    let mut numbers = parse_data(data);
     numbers.sort();
     let mut number_counts = numbers.into_iter().counts().into_iter().collect::<Vec<_>>();
     number_counts.sort_by_key(|(_, count)| *count);
-    println!("number_counts: {:?}", number_counts);
     format!(
         "{}",
         number_counts[0..3]

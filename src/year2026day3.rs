@@ -35,13 +35,11 @@ pub fn part2(data: &str) -> String {
         .split("\n")
         .filter(|e| !e.is_empty())
         .collect::<Vec<_>>();
-    // let mut count = 0;
     let count = rows
         .iter()
         .cloned()
         .enumerate()
         .flat_map(|(y, row)| {
-            println!("y: {}", y);
             row.char_indices()
                 .filter_map(|(x, c)| if c == '#' { Some((x, y)) } else { None })
                 .collect::<Vec<_>>()
@@ -49,14 +47,6 @@ pub fn part2(data: &str) -> String {
         .array_combinations_with_replacement::<2>()
         .filter(|[a, b]| check(*a, *b, rows.as_slice()))
         .count();
-    // for (y, &row) in rows.iter().enumerate() {
-    //     count += row
-    //         .char_indices()
-    //         .filter_map(|(x, c)| if c == '#' { Some(x) } else { None })
-    //         .array_combinations::<2>()
-    //         .filter(|[x1, x2]| check((*x1, y), (*x2, y), rows.as_slice()))
-    //         .count();
-    // }
     format!("{}", count)
 }
 

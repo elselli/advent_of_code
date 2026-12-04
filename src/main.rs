@@ -25,119 +25,94 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    Current,
-    Year2025Day1Part1,
-    Year2025Day1Part2,
-    Year2026Day1Part1,
-    Year2026Day1Part2,
-    Year2026Day2Part1,
-    Year2026Day2Part2,
-    Year2026Day3Part1,
-    Year2026Day3Part2,
-    Year2026Day4Part1,
-    Year2026Day4Part2,
-    Year2026Day5Part1,
-    Year2026Day5Part2,
-    Year2026Day6Part1,
-    Year2026Day6Part2,
-    Year2026Day7Part1,
-    Year2026Day7Part2,
-    Year2026Day8Part1,
-    Year2026Day8Part2,
-    Year2026Day9Part1,
-    Year2026Day9Part2,
-    Year2026Day10Part1,
-    Year2026Day10Part2,
-    Year2026Day11Part1,
-    Year2026Day11Part2,
-    Year2026Day12Part1,
-    Year2026Day12Part2,
+    All,
+    Day {
+        #[arg(short, default_value_t = 2026)]
+        year: u16,
+        #[arg(short)]
+        day: u8,
+    },
+}
+
+fn print_2025_day(day: u8) {
+    println!("year 2026 day {}", day);
+    let data = fs::read_to_string(format!("data/year2025day{}.txt", day)).unwrap();
+    match day {
+        1 => {
+            println!("part1: {}", year2025day1::part1(&data));
+            println!("part2: {}", year2025day1::part2(&data));
+        }
+        _ => {}
+    }
+}
+fn print_2026_day(day: u8) {
+    println!("year 2026 day {}", day);
+    let data = fs::read_to_string(format!("data/year2026day{}.txt", day)).unwrap();
+    match day {
+        1 => {
+            println!("part1: {}", year2026day1::part1(&data));
+            println!("part2: {}", year2026day1::part2(&data));
+        }
+        2 => {
+            println!("part1: {}", year2026day2::part1(&data));
+            println!("part2: {}", year2026day2::part2(&data));
+        }
+        3 => {
+            println!("part1: {}", year2026day3::part1(&data));
+            println!("part2: {}", year2026day3::part2(&data));
+        }
+        4 => {
+            println!("part1: {}", year2026day4::part1(&data));
+            println!("part2: {}", year2026day4::part2(&data));
+        }
+        5 => {
+            println!("part1: {}", year2026day5::part1(&data));
+            println!("part2: {}", year2026day5::part2(&data));
+        }
+        6 => {
+            println!("part1: {}", year2026day6::part1(&data));
+            println!("part2: {}", year2026day6::part2(&data));
+        }
+        7 => {
+            println!("part1: {}", year2026day7::part1(&data));
+            println!("part2: {}", year2026day7::part2(&data));
+        }
+        8 => {
+            println!("part1: {}", year2026day8::part1(&data));
+            println!("part2: {}", year2026day8::part2(&data));
+        }
+        9 => {
+            println!("part1: {}", year2026day9::part1(&data));
+            println!("part2: {}", year2026day9::part2(&data));
+        }
+        10 => {
+            println!("part1: {}", year2026day10::part1(&data));
+            println!("part2: {}", year2026day10::part2(&data));
+        }
+        11 => {
+            println!("part1: {}", year2026day11::part1(&data));
+            println!("part2: {}", year2026day11::part2(&data));
+        }
+        12 => {
+            println!("part1: {}", year2026day12::part1(&data));
+            println!("part2: {}", year2026day12::part2(&data));
+        }
+        _ => {}
+    }
 }
 
 fn main() {
     let cli = Cli::parse();
-    let answer = match cli.command {
-        Commands::Current => {
-            year2026day4::part1(&fs::read_to_string("data/year2026day4.txt").unwrap())
+    match cli.command {
+        Commands::All => {
+            for day in 1..=12 {
+                print_2026_day(day)
+            }
         }
-        Commands::Year2025Day1Part1 => {
-            year2025day1::part1(&fs::read_to_string("data/year2025day1.txt").unwrap())
-        }
-        Commands::Year2025Day1Part2 => {
-            year2025day1::part2(&fs::read_to_string("data/year2025day1.txt").unwrap())
-        }
-        Commands::Year2026Day1Part1 => {
-            year2026day1::part1(&fs::read_to_string("data/year2026day1.txt").unwrap())
-        }
-        Commands::Year2026Day1Part2 => {
-            year2026day1::part2(&fs::read_to_string("data/year2026day1.txt").unwrap())
-        }
-        Commands::Year2026Day2Part1 => {
-            year2026day2::part1(&fs::read_to_string("data/year2026day2.txt").unwrap())
-        }
-        Commands::Year2026Day2Part2 => {
-            year2026day2::part2(&fs::read_to_string("data/year2026day2.txt").unwrap())
-        }
-        Commands::Year2026Day3Part1 => {
-            year2026day3::part1(&fs::read_to_string("data/year2026day3.txt").unwrap())
-        }
-        Commands::Year2026Day3Part2 => {
-            year2026day3::part2(&fs::read_to_string("data/year2026day3.txt").unwrap())
-        }
-        Commands::Year2026Day4Part1 => {
-            year2026day4::part1(&fs::read_to_string("data/year2026day4.txt").unwrap())
-        }
-        Commands::Year2026Day4Part2 => {
-            year2026day4::part2(&fs::read_to_string("data/year2026day4.txt").unwrap())
-        }
-        Commands::Year2026Day5Part1 => {
-            year2026day5::part1(&fs::read_to_string("data/year2026day5.txt").unwrap())
-        }
-        Commands::Year2026Day5Part2 => {
-            year2026day5::part2(&fs::read_to_string("data/year2026day5.txt").unwrap())
-        }
-        Commands::Year2026Day6Part1 => {
-            year2026day6::part1(&fs::read_to_string("data/year2026day6.txt").unwrap())
-        }
-        Commands::Year2026Day6Part2 => {
-            year2026day6::part2(&fs::read_to_string("data/year2026day6.txt").unwrap())
-        }
-        Commands::Year2026Day7Part1 => {
-            year2026day7::part1(&fs::read_to_string("data/year2026day7.txt").unwrap())
-        }
-        Commands::Year2026Day7Part2 => {
-            year2026day7::part2(&fs::read_to_string("data/year2026day7.txt").unwrap())
-        }
-        Commands::Year2026Day8Part1 => {
-            year2026day8::part1(&fs::read_to_string("data/year2026day8.txt").unwrap())
-        }
-        Commands::Year2026Day8Part2 => {
-            year2026day8::part2(&fs::read_to_string("data/year2026day8.txt").unwrap())
-        }
-        Commands::Year2026Day9Part1 => {
-            year2026day9::part1(&fs::read_to_string("data/year2026day9.txt").unwrap())
-        }
-        Commands::Year2026Day9Part2 => {
-            year2026day9::part2(&fs::read_to_string("data/year2026day9.txt").unwrap())
-        }
-        Commands::Year2026Day10Part1 => {
-            year2026day10::part1(&fs::read_to_string("data/year2026day10.txt").unwrap())
-        }
-        Commands::Year2026Day10Part2 => {
-            year2026day10::part2(&fs::read_to_string("data/year2026day10.txt").unwrap())
-        }
-        Commands::Year2026Day11Part1 => {
-            year2026day11::part1(&fs::read_to_string("data/year2026day11.txt").unwrap())
-        }
-        Commands::Year2026Day11Part2 => {
-            year2026day11::part2(&fs::read_to_string("data/year2026day11.txt").unwrap())
-        }
-        Commands::Year2026Day12Part1 => {
-            year2026day12::part1(&fs::read_to_string("data/year2026day12.txt").unwrap())
-        }
-        Commands::Year2026Day12Part2 => {
-            year2026day12::part2(&fs::read_to_string("data/year2026day12.txt").unwrap())
-        }
+        Commands::Day { year, day } => match year {
+            2025 => print_2025_day(day),
+            2026 => print_2026_day(day),
+            _ => {}
+        },
     };
-    println!("Answer: {}", answer);
 }

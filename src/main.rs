@@ -58,7 +58,7 @@ fn main() {
     let cli = Cli::parse();
     let answer = match cli.command {
         Commands::Current => {
-            year2026day3::part1(&fs::read_to_string("data/year2026day3.txt").unwrap())
+            year2026day4::part1(&fs::read_to_string("data/year2026day4.txt").unwrap())
         }
         Commands::Year2025Day1Part1 => {
             year2025day1::part1(&fs::read_to_string("data/year2025day1.txt").unwrap())

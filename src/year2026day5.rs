@@ -58,7 +58,7 @@ impl Instruction {
 }
 
 fn apply(current: &str, instruction: &Instruction) -> String {
-    match instruction {
+    let new_value = match instruction {
         Instruction::Number(num) => {
             if current == "0" {
                 format!("{}", num)
@@ -86,6 +86,11 @@ fn apply(current: &str, instruction: &Instruction) -> String {
                 format!("{}", &current[0..(current.len() - 1)])
             }
         }
+    };
+    if new_value.len() > 4 {
+        current.to_string()
+    } else {
+        new_value
     }
 }
 
@@ -121,8 +126,31 @@ pub fn part1(data: &str) -> String {
     )
 }
 
-pub fn part2(_data: &str) -> String {
-    "".to_string()
+pub fn part2(data: &str) -> String {
+    let buttons = data
+        .split_whitespace()
+        .filter(|e| !e.is_empty())
+        .map(|i| Instruction::parse(i))
+        .collect::<Vec<_>>();
+    let mut results = HashSet::new();
+    let mut search_queue = vec!["0".to_string()];
+    while let Some(value) = search_queue.pop() {
+        for button in buttons.iter() {
+            let new_value = apply(&value, button);
+            if new_value != value && !results.contains(&new_value) {
+                search_queue.push(new_value);
+            }
+            results.insert(value.clone());
+        }
+    }
+
+    format!(
+        "{}",
+        results
+            .iter()
+            .map(|v| v.parse::<u64>().unwrap())
+            .sum::<u64>()
+    )
 }
 
 #[cfg(test)]
@@ -154,6 +182,8 @@ mod test {
         assert_eq!("0", apply("2", &Instruction::Bksp));
         assert_eq!("9", apply("0", &Instruction::parse("[9]")));
         assert_eq!("808", apply("101", &Instruction::parse("[1->8]")));
+        assert_eq!("8192", apply("4096", &Instruction::parse("[*2]")));
+        assert_eq!("8192", apply("8192", &Instruction::parse("[*2]")));
     }
     #[test]
     fn example_part1() {
@@ -161,6 +191,6 @@ mod test {
     }
     #[test]
     fn example_part2() {
-        assert_eq!("", part2(TEST_DATA));
+        assert_eq!("35332647", part2(TEST_DATA));
     }
 }

@@ -100,20 +100,16 @@ pub fn part1(data: &str) -> String {
         .filter(|e| !e.is_empty())
         .map(|i| Instruction::parse(i))
         .collect::<Vec<_>>();
+
     let mut results = HashSet::new();
-    for first in 0..buttons.len() {
-        results.insert(apply("0", &buttons[first]));
-        for second in 0..buttons.len() {
-            results.insert(apply(
-                apply("0", &buttons[first]).as_str(),
-                &buttons[second],
-            ));
-            for third in 0..buttons.len() {
-                results.insert(apply(
-                    apply(apply("0", &buttons[first]).as_str(), &buttons[second]).as_str(),
-                    &buttons[third],
-                ));
+    let mut search_queue = vec![("0".to_string(), 0)];
+    while let Some((value, depth)) = search_queue.pop() {
+        for button in buttons.iter() {
+            let new_value = apply(&value, button);
+            if depth < 3 {
+                search_queue.push((new_value, depth + 1));
             }
+            results.insert(value.clone());
         }
     }
 

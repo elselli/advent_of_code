@@ -1,4 +1,4 @@
-use std::fs;
+use std::{fs, time::Instant};
 
 use clap::{Parser, Subcommand};
 mod year2025day1;
@@ -46,6 +46,7 @@ fn print_2025_day(day: u8) {
     }
 }
 fn print_2026_day(day: u8) {
+    let start_timestamp = Instant::now();
     println!("year 2026 day {}", day);
     let data = fs::read_to_string(format!("data/year2026day{}.txt", day)).unwrap();
     match day {
@@ -99,6 +100,10 @@ fn print_2026_day(day: u8) {
         }
         _ => {}
     }
+    println!(
+        "elapsed: {:.2} ms",
+        start_timestamp.elapsed().as_nanos() as f64 / 1e6
+    );
 }
 
 fn main() {

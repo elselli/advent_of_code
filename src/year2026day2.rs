@@ -1,69 +1,50 @@
-const WAYPOINTS: &str = "roygbv";
-
-pub fn part1(data: &str) -> String {
-    let mut count = 0;
-    let mut waypoint_iterator = WAYPOINTS.chars().cycle().skip(1);
-    for instruction in data.chars() {
-        if instruction.is_whitespace() {
-            continue;
-        }
-        loop {
-            let Some(pos) = waypoint_iterator.next() else {
-                panic!("A cycled iterator cannot reach the end!");
-            };
-            count += 1;
-            if pos == instruction {
-                break;
-            }
-        }
+fn get_pos(waypoint: char) -> usize {
+    match waypoint {
+        'r' => 0,
+        'o' => 1,
+        'y' => 2,
+        'g' => 3,
+        'b' => 4,
+        'v' => 5,
+        _ => panic!("Unknown waypoint: {waypoint}"),
     }
-    format!("{}", count)
 }
 
-pub fn get_instruction_score(instruction: char, current_pos: char) -> usize {
-    let waypoint_iterator = WAYPOINTS.chars().cycle().skip(1);
-    let mut count = 0;
-    let mut waypoint_iterator = waypoint_iterator.skip_while(|pos| *pos == current_pos);
-    loop {
-        let Some(pos) = waypoint_iterator.next() else {
-            panic!("A cycled iterator cannot reach the end!");
-        };
-        count += 1;
-        if pos == instruction {
-            break;
-        }
+fn get_distance(instruction: char, current: char) -> usize {
+    let instruction_position = get_pos(instruction);
+    let current_position = get_pos(current);
+    if instruction_position > current_position {
+        instruction_position - current_position
+    } else {
+        6 + instruction_position - current_position
     }
-    count
+}
+
+pub fn part1(data: &str) -> String {
+    let (_, distance) = data
+        .chars()
+        .filter(|instruction| !instruction.is_whitespace())
+        .fold(('r', 0), |(current, distance), instruction| {
+            (instruction, distance + get_distance(instruction, current))
+        });
+    format!("{}", distance)
 }
 
 pub fn part2(data: &str) -> String {
-    let mut count = 0;
+    let mut distance = 0;
     let mut program = data
         .chars()
         .filter(|instruction| !instruction.is_whitespace())
         .collect::<Vec<_>>();
-    program.sort_by_cached_key(|instruction| {
-        get_instruction_score(*instruction, WAYPOINTS.chars().next().unwrap())
-    });
-    let mut waypoint_iterator = WAYPOINTS.chars().cycle().skip(1);
-    let mut run_instructions = Vec::new();
 
+    let mut current = 'r';
+    program.sort_by_key(|instruction| get_distance(*instruction, current));
     while let Some(instruction) = program.pop() {
-        run_instructions.push(instruction);
-        loop {
-            let Some(pos) = waypoint_iterator.next() else {
-                panic!("A cycled iterator cannot reach the end!");
-            };
-            count += 1;
-            if pos == instruction {
-                break;
-            }
-        }
-        program.sort_by_cached_key(|instruction| {
-            get_instruction_score(*instruction, WAYPOINTS.chars().next().unwrap())
-        });
+        distance += get_distance(instruction, current);
+        current = instruction;
+        program.sort_by_key(|instruction| get_distance(*instruction, current));
     }
-    format!("{}", count)
+    format!("{}", distance)
 }
 
 #[cfg(test)]
@@ -74,6 +55,15 @@ mod test {
     const TEST_DATA_3: &str = "vbgyor";
     const TEST_DATA_4: &str = "vvvvvv";
     #[test]
+    fn test_get_instruction_score() {
+        assert_eq!(6, get_distance('r', 'r'));
+        assert_eq!(1, get_distance('o', 'r'));
+        assert_eq!(3, get_distance('b', 'o'));
+        assert_eq!(6, get_distance('b', 'b'));
+        assert_eq!(1, get_distance('v', 'b'));
+        assert_eq!(3, get_distance('g', 'r'));
+    }
+    #[test]
     fn example_part1() {
         assert_eq!("16", part1(TEST_DATA_1));
         assert_eq!("11", part1(TEST_DATA_2));
@@ -82,9 +72,9 @@ mod test {
     }
     #[test]
     fn example_part2() {
-        assert_eq!("32", part2("rybryb"));
         assert_eq!("33", part2("vrvbvg"));
         assert_eq!("55", part2("groovyyoyo"));
         assert_eq!("103", part2("roygbvroygbvroygbv"));
+        assert_eq!("32", part2("rybryb"));
     }
 }

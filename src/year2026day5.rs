@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use regex::Regex;
 #[derive(Clone)]
-enum Instruction {
+enum Button {
     Number(u8),
     Multiply(u8),
     Divide(u8),
@@ -11,75 +11,59 @@ enum Instruction {
     Bksp,
 }
 
-impl Instruction {
-    fn parse(instruction: &str) -> Instruction {
-        match instruction {
-            "[oct]" => return Instruction::Oct,
-            "[bksp]" => return Instruction::Bksp,
+impl Button {
+    fn parse(label: &str) -> Button {
+        match label {
+            "[oct]" => return Button::Oct,
+            "[bksp]" => return Button::Bksp,
             _ => {}
         };
 
-        let instruction = instruction
-            .strip_prefix("[")
-            .unwrap()
-            .strip_suffix("]")
-            .unwrap();
+        let label = label.strip_prefix("[").unwrap().strip_suffix("]").unwrap();
 
-        if instruction.starts_with("*") {
-            return Instruction::Multiply(
-                instruction
-                    .strip_prefix("*")
-                    .unwrap()
-                    .parse::<u8>()
-                    .unwrap(),
-            );
+        if label.starts_with("*") {
+            return Button::Multiply(label.strip_prefix("*").unwrap().parse::<u8>().unwrap());
         }
 
-        if instruction.starts_with("/") {
-            return Instruction::Divide(
-                instruction
-                    .strip_prefix("/")
-                    .unwrap()
-                    .parse::<u8>()
-                    .unwrap(),
-            );
+        if label.starts_with("/") {
+            return Button::Divide(label.strip_prefix("/").unwrap().parse::<u8>().unwrap());
         }
 
         let replace_pattern = Regex::new(r"([0-9]+)->([0-9]+)").unwrap();
-        if let Some(captures) = replace_pattern.captures(instruction) {
-            return Instruction::Replace {
+        if let Some(captures) = replace_pattern.captures(label) {
+            return Button::Replace {
                 from: captures.get(1).unwrap().as_str().to_string(),
                 to: captures.get(2).unwrap().as_str().to_string(),
             };
         }
 
-        Instruction::Number(instruction.parse::<u8>().unwrap())
+        Button::Number(label.parse::<u8>().unwrap())
     }
 }
 
-fn apply(current: &str, instruction: &Instruction) -> String {
+fn apply(current: &str, instruction: &Button) -> String {
     let new_value = match instruction {
-        Instruction::Number(num) => {
+        Button::Number(num) => {
             if current == "0" {
                 format!("{}", num)
             } else {
                 format!("{}{}", current, num)
             }
         }
-        Instruction::Multiply(value) => {
+        Button::Multiply(value) => {
             format!("{}", current.parse::<u64>().unwrap() * *value as u64)
         }
-        Instruction::Divide(value) => {
+        Button::Divide(value) => {
             format!("{}", current.parse::<u64>().unwrap() / *value as u64)
         }
-        Instruction::Replace { from, to } => {
+        Button::Replace { from, to } => {
             format!("{}", current.replace(from, to))
         }
-        Instruction::Oct => format!("{:#o}", current.parse::<u64>().unwrap())
+        Button::Oct => format!("{:#o}", current.parse::<u64>().unwrap())
             .strip_prefix("0o")
             .unwrap()
             .to_string(),
-        Instruction::Bksp => {
+        Button::Bksp => {
             if current.len() <= 1 {
                 "0".to_string()
             } else {
@@ -94,13 +78,14 @@ fn apply(current: &str, instruction: &Instruction) -> String {
     }
 }
 
-pub fn part1(data: &str) -> String {
-    let buttons = data
-        .split_whitespace()
+fn parse_data(data: &str) -> Vec<Button> {
+    data.split_whitespace()
         .filter(|e| !e.is_empty())
-        .map(|i| Instruction::parse(i))
-        .collect::<Vec<_>>();
-
+        .map(|i| Button::parse(i))
+        .collect::<Vec<_>>()
+}
+pub fn part1(data: &str) -> String {
+    let buttons = parse_data(data);
     let mut results = HashSet::new();
     let mut search_queue = vec![("0".to_string(), 0)];
     while let Some((value, depth)) = search_queue.pop() {
@@ -123,11 +108,7 @@ pub fn part1(data: &str) -> String {
 }
 
 pub fn part2(data: &str) -> String {
-    let buttons = data
-        .split_whitespace()
-        .filter(|e| !e.is_empty())
-        .map(|i| Instruction::parse(i))
-        .collect::<Vec<_>>();
+    let buttons = parse_data(data);
     let mut results = HashSet::new();
     let mut search_queue = vec!["0".to_string()];
     while let Some(value) = search_queue.pop() {
@@ -156,30 +137,30 @@ mod test {
 
     #[test]
     fn test_apply() {
-        assert_eq!("9", apply("0", &Instruction::Number(9)));
-        assert_eq!("99", apply("9", &Instruction::Number(9)));
-        assert_eq!("39", apply("3", &Instruction::Number(9)));
-        assert_eq!("1353", apply("123", &Instruction::Multiply(11)));
-        assert_eq!("16", apply("118", &Instruction::Divide(7)));
-        assert_eq!("2", apply("16", &Instruction::parse("[/7]")));
+        assert_eq!("9", apply("0", &Button::Number(9)));
+        assert_eq!("99", apply("9", &Button::Number(9)));
+        assert_eq!("39", apply("3", &Button::Number(9)));
+        assert_eq!("1353", apply("123", &Button::Multiply(11)));
+        assert_eq!("16", apply("118", &Button::Divide(7)));
+        assert_eq!("2", apply("16", &Button::parse("[/7]")));
         assert_eq!(
             "808",
             apply(
                 "101",
-                &Instruction::Replace {
+                &Button::Replace {
                     from: "1".to_string(),
                     to: "8".to_string()
                 }
             )
         );
-        assert_eq!("173", apply("123", &Instruction::Oct));
-        assert_eq!("255", apply("173", &Instruction::Oct));
-        assert_eq!("2", apply("26", &Instruction::Bksp));
-        assert_eq!("0", apply("2", &Instruction::Bksp));
-        assert_eq!("9", apply("0", &Instruction::parse("[9]")));
-        assert_eq!("808", apply("101", &Instruction::parse("[1->8]")));
-        assert_eq!("8192", apply("4096", &Instruction::parse("[*2]")));
-        assert_eq!("8192", apply("8192", &Instruction::parse("[*2]")));
+        assert_eq!("173", apply("123", &Button::Oct));
+        assert_eq!("255", apply("173", &Button::Oct));
+        assert_eq!("2", apply("26", &Button::Bksp));
+        assert_eq!("0", apply("2", &Button::Bksp));
+        assert_eq!("9", apply("0", &Button::parse("[9]")));
+        assert_eq!("808", apply("101", &Button::parse("[1->8]")));
+        assert_eq!("8192", apply("4096", &Button::parse("[*2]")));
+        assert_eq!("8192", apply("8192", &Button::parse("[*2]")));
     }
     #[test]
     fn example_part1() {

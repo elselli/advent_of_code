@@ -1,20 +1,34 @@
 use itertools::Itertools;
 
+fn merge(barcode1: Option<String>, barcode2: Option<String>) -> Option<String> {
+    barcode1?
+        .chars()
+        .zip(barcode2?.chars())
+        .map(|(a, b)| {
+            if a == '?' {
+                Some(b)
+            } else if b == '?' {
+                Some(a)
+            } else if a == b {
+                Some(a)
+            } else {
+                None
+            }
+        })
+        .collect::<Option<String>>()
+}
+
 fn find_instruction(barcode: &str) -> usize {
     for i in 1..barcode.len() {
-        let mut instruction = vec!['?'; i];
-        if barcode.chars().chunks(i).into_iter().all(|chunk| {
-            for (a, b) in chunk.zip(instruction.iter_mut()) {
-                if a != '?' {
-                    if *b == '?' {
-                        *b = a;
-                    } else if *b != a {
-                        return false;
-                    }
-                }
-            }
-            true
-        }) {
+        if barcode
+            .chars()
+            .chunks(i)
+            .into_iter()
+            .map(|e| Some(e.collect::<String>()))
+            .reduce(merge)
+            .expect("chunks should not return an empty iterator")
+            .is_some()
+        {
             return i;
         }
     }
@@ -22,14 +36,10 @@ fn find_instruction(barcode: &str) -> usize {
 }
 
 pub fn part1(data: &str) -> String {
-    let rows = data
+    let count = data
         .split("\n")
         .filter(|e| !e.is_empty())
-        .map(|e| e.trim())
-        .collect::<Vec<_>>();
-    let count = rows
-        .into_iter()
-        .map(|row| find_instruction(row))
+        .map(|row| find_instruction(row.trim()))
         .sum::<usize>();
     format!("{}", count)
 }
@@ -68,6 +78,24 @@ b?g??
 ?????
 ?r??v?r";
 
+    #[test]
+    fn test_merge() {
+        assert_eq!(
+            Some("r".to_string()),
+            merge(Some("r".to_string()), Some("?".to_string()))
+        );
+        assert_eq!(None, merge(Some("r".to_string()), Some("g".to_string())));
+        assert_eq!(
+            Some("??".to_string()),
+            merge(Some("??".to_string()), Some("??".to_string()))
+        );
+        assert_eq!(
+            Some("r?".to_string()),
+            merge(Some("r?".to_string()), Some("??".to_string()))
+        );
+        assert_eq!(None, merge(None, Some("??".to_string())));
+        assert_eq!(None, merge(Some("r?".to_string()), Some("g?".to_string())));
+    }
     #[test]
     fn test_find_instruction() {
         assert_eq!(3, find_instruction("rgbrgbrgbr"));

@@ -81,7 +81,7 @@ fn apply(current: &str, instruction: &Button) -> String {
 fn parse_data(data: &str) -> Vec<Button> {
     data.split_whitespace()
         .filter(|e| !e.is_empty())
-        .map(|i| Button::parse(i))
+        .map(Button::parse)
         .collect::<Vec<_>>()
 }
 pub fn part1(data: &str) -> String {
